@@ -1,0 +1,34 @@
+/* Estructura general */
+:host { display: block; min-width: 0; }
+.pagina { padding: 1.5rem; }
+.tarjeta { max-width: 65rem; margin: auto; padding: 1.5rem; border: 1px solid #d5dfee; border-radius: .75rem; background: white; }
+.tarjeta, fieldset { min-width: 0; }
+section + section { margin-top: 2rem; }
+
+/* Encabezado y controles */
+.header, .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.header { justify-content: space-between; }
+fieldset { display: grid; gap: .75rem; min-width: 0; padding: 1rem; border: 1px solid #d5dfee; border-radius: .75rem; }
+input, select, button { min-height: 2.75rem; padding: .65rem; box-sizing: border-box; font: inherit; border: 1px solid #d5dfee; }
+input, select { width: 100%; }
+button { cursor: pointer; }
+button:disabled { opacity: .6; }
+.error { color: #a61b13; }
+
+/* Tabla desplazable */
+.tabla-scroll { width: 100%; min-width: 0; max-width: 100%; overflow-x: auto; }
+table { width: 100%; min-width: 36rem; border-collapse: collapse; }
+th, td, caption { padding: .75rem; text-align: left; }
+th, td { border-bottom: 1px solid #d5dfee; }
+td { max-width: 25rem; overflow-wrap: anywhere; }
+
+/* Accesibilidad y pantallas pequeñas */
+:focus-visible { outline: 3px solid #2458a6; outline-offset: 3px; }
+@media (max-width: 640px) {
+  .pagina { padding: .75rem; }
+  .tarjeta { padding: 1rem; }
+  .header, .acciones { flex-direction: column; align-items: stretch; }
+  .acciones button { width: 100%; }
+  fieldset { padding: .75rem; }
+  th, td, caption { padding: .6rem; }
+}

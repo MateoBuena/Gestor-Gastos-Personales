@@ -1,0 +1,22 @@
+<section class="tarjeta-capital" aria-labelledby="titulo-capital" [attr.aria-busy]="cargando()">
+  <header>
+    <h2 id="titulo-capital">Capital total</h2>
+    <button type="button" [disabled]="cargando()" (click)="actualizar()">Actualizar capital</button>
+  </header>
+
+  <!-- Estado de carga. -->
+  @if (cargando()) {
+    <p role="status">Consultando capital…</p>
+  } @else if (error()) {
+    <!-- Un error no representa un capital igual a cero. -->
+    <p class="error" role="alert">{{ error() }}</p>
+  } @else if (capital(); as resultado) {
+    <!-- El signo negativo se conserva y el texto describe el estado además del color. -->
+    <div role="status">
+      <p class="importe" [class.positivo]="estado() === 'positivo'" [class.cero]="estado() === 'cero'" [class.negativo]="estado() === 'negativo'">ARS {{ decimal(resultado.capitalTotalArs) }}</p>
+      <p>{{ descripcion() }}</p>
+    </div>
+  }
+
+  <footer>Todos tus ingresos menos todos tus egresos registrados. Este importe no depende del período seleccionado.</footer>
+</section>

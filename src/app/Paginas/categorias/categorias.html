@@ -1,0 +1,69 @@
+<main class="pagina">
+  <section class="tarjeta" aria-labelledby="titulo-categorias">
+    <h1 id="titulo-categorias">Mis categorías</h1>
+    <nav><a routerLink="/panel" queryParamsHandling="preserve">Volver al panel</a></nav>
+    <!-- Avisos -->
+    @if (aviso()) { <p role="status">{{ aviso() }}</p> }
+    @if (errorOperacion()) { <p class="error" role="alert">{{ errorOperacion() }}</p> }
+    @if (enviando()) { <p role="status">Guardando cambios...</p> }
+    <!-- Creación -->
+    <section aria-labelledby="titulo-crear">
+      <h2 id="titulo-crear">Crear categoría</h2>
+      <form [formGroup]="crearForm" (ngSubmit)="crear()" novalidate>
+        <fieldset [disabled]="bloqueado()">
+          <legend>Datos de la categoría</legend>
+          <label for="nombre-nuevo">Nombre</label>
+          <input id="nombre-nuevo" formControlName="name" maxlength="100" aria-describedby="ayuda-nombre-nuevo" [attr.aria-invalid]="crearForm.controls.name.touched && crearForm.controls.name.invalid" />
+          <p id="ayuda-nombre-nuevo">Ingresá entre 1 y 100 caracteres; el nombre no puede contener solo espacios.</p>
+          @if (crearForm.controls.name.touched && crearForm.controls.name.invalid) { <p class="error" role="alert">Ingresá un nombre válido.</p> }
+          <label for="tipo-nuevo">Tipo</label>
+          <select id="tipo-nuevo" formControlName="type"><option [ngValue]="1">Ingreso</option><option [ngValue]="2">Egreso</option></select>
+          <button type="submit" [disabled]="crearForm.invalid">Crear categoría</button>
+        </fieldset>
+      </form>
+    </section>
+    <!-- Edición -->
+    @if (editando(); as categoria) {
+      <section aria-labelledby="titulo-editar">
+        <h2 id="titulo-editar">Renombrar {{ categoria.name }}</h2>
+        <form [formGroup]="editarForm" (ngSubmit)="renombrar()" novalidate>
+          <fieldset [disabled]="bloqueado()">
+            <legend>Nuevo nombre de la categoría</legend>
+            <label for="nombre-editado">Nuevo nombre</label>
+            <input id="nombre-editado" formControlName="name" maxlength="100" [attr.aria-invalid]="editarForm.controls.name.touched && editarForm.controls.name.invalid" />
+            @if (editarForm.controls.name.touched && editarForm.controls.name.invalid) { <p class="error" role="alert">Ingresá un nombre válido de 1 a 100 caracteres que no contenga solo espacios.</p> }
+            <div class="acciones"><button type="submit" [disabled]="editarForm.invalid">Guardar nombre</button>
+            <button type="button" (click)="cancelarEdicion()">Cancelar</button></div>
+          </fieldset>
+        </form>
+      </section>
+    }
+    <!-- Listado -->
+    <section aria-labelledby="titulo-listado">
+      <h2 id="titulo-listado">Categorías registradas</h2>
+      <button type="button" [disabled]="cargando() || enviando()" (click)="cargar()">Actualizar listado</button>
+      @if (cargando()) { <p role="status">Cargando categorías...</p> }
+      @if (errorCarga()) { <p class="error" role="alert">{{ errorCarga() }}</p> }
+      <p>Archivar una categoría conserva su historial.</p>
+      @if (categoriasOrdenadas().length) {
+        <div class="tabla-scroll" role="region" tabindex="0" aria-label="Tabla de categorías desplazable">
+          <table>
+            <caption>Categorías propias, activas y archivadas</caption>
+            <thead><tr><th scope="col">Nombre</th><th scope="col">Tipo</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+            <tbody>
+              @for (categoria of categoriasOrdenadas(); track categoria.id) {
+                <tr>
+                  <td>{{ categoria.name }}</td><td>{{ categoria.type === 1 ? 'Ingreso' : 'Egreso' }}</td><td><span>{{ categoria.isArchived ? 'Archivada' : 'Activa' }}</span></td>
+                  <td><div class="acciones">
+                    <button type="button" [disabled]="bloqueado()" [attr.aria-label]="etiquetaAccion('Renombrar', categoria)" (click)="comenzarEdicion(categoria)">Renombrar</button>
+                    @if (!categoria.isArchived) { <button type="button" [disabled]="bloqueado()" [attr.aria-label]="etiquetaAccion('Archivar', categoria)" (click)="archivar(categoria)">Archivar</button> }
+                  </div></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (!cargando() && !errorCarga()) { <p>No hay categorías registradas.</p> }
+    </section>
+  </section>
+</main>

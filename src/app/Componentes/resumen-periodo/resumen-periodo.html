@@ -1,0 +1,33 @@
+<!-- Resumen y selección del período -->
+<section class="resumen" aria-labelledby="titulo-resumen" [attr.aria-busy]="cargando()">
+  <h2 id="titulo-resumen">Resumen del período</h2>
+  <form [formGroup]="form" (ngSubmit)="aplicar()">
+    <div class="campo">
+    <label for="resumen-desde">Desde</label>
+    <input id="resumen-desde" type="date" formControlName="fechaDesde" required [attr.aria-invalid]="errorFormulario() ? 'true' : null" [attr.aria-describedby]="errorFormulario() ? 'error-periodo' : null">
+    </div>
+    <div class="campo">
+    <label for="resumen-hasta">Hasta</label>
+    <input id="resumen-hasta" type="date" formControlName="fechaHasta" required [attr.aria-invalid]="errorFormulario() ? 'true' : null" [attr.aria-describedby]="errorFormulario() ? 'error-periodo' : null">
+    </div>
+    <button type="submit">Aplicar período</button>
+    @if (errorFormulario()) { <p id="error-periodo" class="error" role="alert">{{ errorFormulario() }}</p> }
+  </form>
+  <!-- Estados de la consulta -->
+  @if (cargando()) {
+    <p role="status">Consultando resumen…</p>
+  } @else if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+    <button type="button" (click)="reintentar()">Reintentar resumen</button>
+  } @else if (resumen(); as datos) {
+    <div class="totales" role="status" aria-live="polite">
+      <article><h3>Ingresos</h3><p>ARS {{ decimal(datos.ingresosArs) }}</p></article>
+      <article><h3>Egresos</h3><p>ARS {{ decimal(datos.egresosArs) }}</p></article>
+      <article><h3>Resultado</h3><p>ARS {{ decimal(datos.resultadoArs) }}</p></article>
+    </div>
+    @if (datos.totalMovimientos === 0) { <p>No registraste movimientos en este período.</p> }
+  }
+  <footer class="aclaracion">El resultado corresponde al período seleccionado y no representa el capital global.</footer>
+</section>
+
+

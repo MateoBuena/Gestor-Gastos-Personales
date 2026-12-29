@@ -1,0 +1,93 @@
+/* Estructura general */
+.pagina {
+  min-height: 100dvh;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  background: #f3f6fa;
+  color: #172033;
+  font-family: system-ui, sans-serif;
+}
+
+.tarjeta {
+  max-width: 58rem;
+  margin: 0 auto;
+  padding: 2rem;
+  box-sizing: border-box;
+  background: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 0.5rem 1.5rem rgb(23 32 51 / 10%);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+nav a { margin: 0; }
+
+h1 { margin: 0; }
+h2 { font-size: 1.1rem; }
+
+/* Campos y controles */
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.campo { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.ancho-completo { grid-column: 1 / -1; }
+
+input, select, textarea, button {
+  font: inherit;
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0.75rem;
+  box-sizing: border-box;
+  border: 1px solid #aab5c4;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: inherit;
+}
+textarea { resize: vertical; }
+.guardar { margin-top: 1.5rem; background: #2458a6; border-color: #2458a6; color: #fff; font-weight: bold; }
+.secundario { align-self: flex-start; background: #fff; color: #173d77; }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 3px solid #2458a6;
+  outline-offset: 3px;
+}
+small { color: #526077; }
+.error { color: #a61b13; }
+
+/* Información y resultado */
+.conversion, .confirmacion {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid #d0dbe8;
+  border-radius: 0.75rem;
+  background: #f5f8fc;
+  overflow-wrap: anywhere;
+}
+.confirmacion { border-color: #79b68b; background: #f0faf3; color: #174b27; }
+
+/* Adaptación a pantallas pequeñas */
+@media (max-width: 640px) {
+  .pagina { padding: 1rem; }
+  .tarjeta { padding: 1.25rem; }
+  .grilla { grid-template-columns: minmax(0, 1fr); }
+  button { width: 100%; }
+}
+
+@media (max-width: 640px) {
+  header, nav { flex-direction: column; align-items: stretch; }
+  nav a { padding-block: 0.65rem; }
+}

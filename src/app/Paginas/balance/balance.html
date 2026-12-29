@@ -1,0 +1,58 @@
+<main class="balance">
+  <section class="tarjeta" aria-labelledby="titulo-balance">
+    <header>
+      <h1 id="titulo-balance">Balance general</h1>
+      <a routerLink="/panel" queryParamsHandling="preserve">Volver al panel</a>
+    </header>
+    <p>Compara el dinero real que tienes con el capital registrado hasta la fecha de corte.</p>
+
+    <!-- El formulario solicita el corte y el saldo real informado por la persona. -->
+    <form [formGroup]="formulario" (ngSubmit)="comparar()">
+      <div class="campo">
+        <label for="balance-corte">Fecha de corte</label>
+        <input id="balance-corte" type="date" formControlName="fechaCorte" required
+          [attr.aria-invalid]="formulario.controls.fechaCorte.touched && formulario.controls.fechaCorte.invalid"
+          [attr.aria-describedby]="formulario.controls.fechaCorte.touched && formulario.controls.fechaCorte.invalid ? 'error-corte' : null">
+        @if (formulario.controls.fechaCorte.touched && formulario.controls.fechaCorte.invalid) {
+          <p id="error-corte" class="error" role="alert">Ingresa una fecha de corte válida.</p>
+        }
+      </div>
+      <div class="campo">
+        <label for="balance-saldo">Saldo real total en ARS</label>
+        <input id="balance-saldo" type="text" inputmode="text" formControlName="saldoRealArs" required
+          [attr.aria-invalid]="formulario.controls.saldoRealArs.touched && formulario.controls.saldoRealArs.invalid"
+          [attr.aria-describedby]="formulario.controls.saldoRealArs.touched && formulario.controls.saldoRealArs.invalid ? 'ayuda-saldo error-saldo' : 'ayuda-saldo'">
+        <p id="ayuda-saldo" class="aclaracion">Ingresa el importe sin separadores de miles. Se admiten cero y valores negativos, por ejemplo 1250,50 o -2000.</p>
+        @if (formulario.controls.saldoRealArs.touched && formulario.controls.saldoRealArs.invalid) {
+          <p id="error-saldo" class="error" role="alert">Ingresa un saldo válido.</p>
+        }
+      </div>
+      <button type="submit" [disabled]="cargando()">{{ cargando() ? 'Comparando…' : 'Comparar saldos' }}</button>
+    </form>
+    @if (aviso()) { <p role="status">{{ aviso() }}</p> }
+    @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
+  <!-- El resultado muestra los importes consultados sin modificar los movimientos. -->
+  <section aria-label="Resultado del balance" [attr.aria-busy]="cargando()">
+    @if (cargando()) { <p role="status">Consultando movimientos hasta la fecha de corte…</p> }
+    @if (resultado(); as datos) {
+      <h2>Comparación al {{ fecha(datos.fechaCorte) }}</h2>
+      <dl>
+        <div><dt>Ingresos hasta el corte</dt><dd>ARS {{ decimal(datos.ingresosArs) }}</dd></div>
+        <div><dt>Egresos hasta el corte</dt><dd>ARS {{ decimal(datos.egresosArs) }}</dd></div>
+        <div><dt>Capital registrado</dt><dd>ARS {{ decimal(datos.capitalRegistradoArs) }}</dd></div>
+        <div><dt>Saldo real informado</dt><dd>ARS {{ decimal(datos.saldoRealArs) }}</dd></div>
+        <div class="diferencia"><dt>Diferencia</dt><dd>ARS {{ decimal(datos.diferenciaArs) }}</dd></div>
+      </dl>
+      <p role="status">{{ explicacion() }}</p>
+      @if (estado() === 'coinciden') {
+        <p>Podrían existir omisiones que se compensen, aunque los saldos coincidan.</p>
+      }
+      <p>Esta comparación no genera ajustes ni historial.</p>
+      <!-- Permite revisar y corregir los movimientos incluidos en la comparación. -->
+      <button type="button" (click)="revisarMovimientos()">Revisar movimientos hasta el corte</button>
+      <p>Podés revisar los movimientos y corregir registros. Después, volvé al balance y compará nuevamente.</p>
+    }
+  </section>
+  </section>
+</main>
+

@@ -1,0 +1,48 @@
+<section aria-labelledby="titulo-total-flujos" [attr.aria-busy]="cargando()">
+  <h3 id="titulo-total-flujos">Total del período</h3>
+  @if (cargando()) {
+    <p role="status">Consultando total…</p>
+  } @else if (error()) {
+    <div role="alert"><p class="error">{{ error() }}</p><button type="button" (click)="reintentar()">Reintentar total</button></div>
+  } @else if (vista(); as datos) {
+    <p>Desde {{ fecha(datos.total.fechaDesde) }} hasta {{ fecha(datos.total.fechaHasta) }}.</p>
+    <p><strong>Total: ARS {{ decimal(datos.total.resultadoArs) }}</strong></p>
+    <p class="aclaracion">Total = ingresos − egresos del período. Los segmentos comparan ambos tipos de movimiento; sus porcentajes se calculan sobre ingresos + egresos.</p>
+    @if (datos.total.totalArs !== '0.00') {
+      <div class="contenedor-grafico"><canvas #grafico role="img" aria-label="Total de ingresos y egresos del período" aria-describedby="ayuda-total">Consultá los totales y detalles de cada tipo.</canvas></div>
+      <p id="ayuda-total" class="aclaracion">Seleccioná un segmento o usá los botones de detalles para consultar sus movimientos.</p>
+    } @else { <p role="status">No hay movimientos para representar en este período.</p> }
+    @if (errorGrafico()) { <p role="alert" class="error">{{ errorGrafico() }}</p><button type="button" (click)="reintentar()">Reintentar gráfico total</button> }
+    <!-- Siempre existen dos filas, incluso si uno de los tipos no tiene movimientos. -->
+    <div class="tabla-desplazable"><table>
+      <caption>Totales de ingresos y egresos</caption>
+      <thead><tr><th scope="col">Tipo</th><th scope="col">Importe</th><th scope="col">Porcentaje</th><th scope="col">Detalles</th></tr></thead>
+      <tbody>@for (flujo of datos.total.flujos; track flujo.type) {
+        <tr><th scope="row">{{ flujo.nombre }}</th><td>ARS {{ decimal(flujo.importeArs) }}</td><td>{{ decimal(flujo.porcentaje) }} %</td><td><button type="button" (click)="abrirDetalle(flujo.type)" [attr.aria-expanded]="seleccion()?.tipo === flujo.type" aria-controls="detalles-total">Ver {{ flujo.nombre.toLowerCase() }}</button></td></tr>
+      }</tbody>
+    </table></div>
+    <div id="detalles-total">
+      @if (seleccion(); as seleccionActual) {
+        <section aria-labelledby="titulo-detalles-total" [attr.aria-busy]="cargandoDetalle()">
+          <header><h4 id="titulo-detalles-total">Movimientos de {{ seleccionActual.tipo === 1 ? 'ingresos' : 'egresos' }}</h4><button type="button" (click)="cerrarDetalle()">Cerrar detalles</button></header>
+          @if (cargandoDetalle()) { <p role="status">Consultando movimientos…</p> }
+          @else if (errorDetalle()) { <p role="alert" class="error">{{ errorDetalle() }}</p><button type="button" (click)="reintentarDetalle()">Reintentar movimientos</button> }
+          @else if (detalle(); as pagina) {
+            <p>{{ pagina.totalRegistros }} movimientos en el período.</p>
+            @if (pagina.totalRegistros === 0) { <p role="status">No hay movimientos de este tipo.</p> }
+            @else {
+              <div class="tabla-desplazable"><table>
+                <caption>Detalle de {{ seleccionActual.tipo === 1 ? 'ingresos' : 'egresos' }}</caption>
+                <thead><tr><th scope="col">Fecha</th><th scope="col">Categoría</th><th scope="col">Descripción</th><th scope="col">Importe ARS</th></tr></thead>
+                <tbody>@for (movimiento of pagina.registros; track movimiento.id) {
+                  <tr><td>{{ fecha(movimiento.fecha) }}</td><td>{{ movimiento.categoryName }}</td><td>{{ movimiento.descripcion || 'Sin descripción' }}</td><td>ARS {{ decimal(movimiento.importeArs) }}</td></tr>
+                }</tbody>
+              </table></div>
+              <nav aria-label="Páginas de los detalles del total"><button type="button" [disabled]="pagina.pagina <= 1" (click)="cambiarPagina(-1)">Anterior</button><span>Página {{ pagina.pagina }} de {{ pagina.totalPaginas }}</span><button type="button" [disabled]="pagina.pagina >= pagina.totalPaginas" (click)="cambiarPagina(1)">Siguiente</button></nav>
+            }
+          }
+        </section>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,90 @@
+/* Base y distribución de la pantalla. */
+:host {
+  color: #172033;
+  font-family: system-ui, sans-serif;
+}
+
+main.registro {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 1.5rem;
+  background: #f3f6fa;
+}
+
+.tarjeta {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 28rem;
+  padding: 2rem;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.5rem 2rem rgb(23 32 51 / 8%);
+}
+
+.marca { color: #2458a6; font-weight: 700; }
+.introduccion, .ayuda, footer { color: #526077; }
+
+/* Agrupación y controles del formulario. */
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.campo { margin-block: 1rem; }
+.campo label { display: block; margin-bottom: 0.4rem; font-weight: 600; }
+.campo input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #8793a5;
+  border-radius: 0.5rem;
+  color: inherit;
+  font: inherit;
+  background: #fff;
+}
+
+/* El foco y los errores deben poder distinguirse claramente. */
+input:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 3px solid #174b99;
+  outline-offset: 3px;
+}
+input[aria-invalid="true"], input.ng-invalid.ng-touched { border-color: #b42318; }
+.error-campo, .error-general { color: #a61b13; }
+.error-campo { margin-top: 0.35rem; font-size: 0.875rem; }
+.error-general { margin-block: 0.75rem; }
+
+/* Acción principal y mensajes de estado. */
+button {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #2458a6;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.65; cursor: wait; }
+.estado { min-height: 1.5rem; }
+footer a { color: #2458a6; }
+
+/* Texto disponible para lectores de pantalla sin ocupar espacio visual. */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Aprovechar el espacio disponible en pantallas pequeñas. */
+@media (max-width: 480px) {
+  main.registro { padding: 1rem; }
+  .tarjeta { padding: 1.5rem; }
+}

@@ -1,0 +1,76 @@
+/* Estructura general */
+:host { display: block; font-family: system-ui, sans-serif; color: #172033; background: #f3f6fa; }
+:host, .tarjeta, .tabla-scroll { min-width: 0; }
+.pagina { min-height: 100dvh; padding: 1.5rem; box-sizing: border-box; }
+.tarjeta { max-width: 80rem; margin: 0 auto; padding: 2rem; border-radius: 1rem; background: white; box-sizing: border-box; }
+header, nav, .acciones, .paginacion { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+header { justify-content: space-between; }
+h1 { margin: 0; }
+
+/* Filtros y controles */
+.filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.campo { display: flex; flex-direction: column; min-width: 0; gap: .4rem; }
+label { font-weight: bold; }
+input, select, button { min-height: 2.75rem; font: inherit; padding: .65rem; border: 1px solid #aab5c5; border-radius: .5rem; box-sizing: border-box; }
+input, select { width: 100%; }
+.principal { background: #2458a6; color: white; }
+:disabled { opacity: .6; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, .tabla-scroll:focus-visible { outline: 3px solid #2458a6; outline-offset: 3px; }
+
+/* Resumen de importes */
+.totales { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+.totales > * { min-width: 0; padding: 1rem; background: #f3f6fa; border-radius: .5rem; overflow-wrap: anywhere; }
+.totales h3 { font-size: 1rem; }
+
+/* Tabla y detalle */
+
+
+.tabla-scroll { width: 100%; max-width: 100%; overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; min-width: 48rem; border-collapse: collapse; }
+caption { padding: .75rem; text-align: left; }
+th, td { padding: .85rem; border-bottom: 1px solid #d5deea; text-align: left; vertical-align: top; }
+td { max-width: 22rem; overflow-wrap: anywhere; }
+.importe { white-space: nowrap; font-variant-numeric: tabular-nums; }
+td small { display: block; }
+summary { cursor: pointer; }
+dt { font-weight: bold; }
+dd { margin: .25rem 0 .75rem; }
+.paginacion { justify-content: center; margin: 1.5rem 0; }
+.error { color: #a61b13; }
+.aviso { padding: 1rem; background: #fff8db; border: 1px solid #d9bd54; border-radius: .5rem; }
+
+.ingreso td {
+  background-color: #cfc;
+}
+
+.egreso td {
+  background-color: #fcc;
+}
+
+.botonEliminar{
+  margin: 5px 5px 5px 10px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: #f11;
+  text-align: center;
+}
+
+.botonEliminar:hover{
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Pantallas pequeñas */
+@media (max-width: 640px) {
+  .pagina { padding: .75rem; }
+  .tarjeta { padding: 1rem; }
+  header, nav { flex-direction: column; align-items: stretch; }
+  nav { width: 100%; }
+  nav a { padding-block: .65rem; }
+  .filtros, .totales { grid-template-columns: minmax(0, 1fr); }
+  .acciones { flex-direction: column; align-items: stretch; }
+  .acciones button { width: 100%; }
+  .paginacion { gap: .75rem; }
+  th, td { padding: .6rem; }
+}

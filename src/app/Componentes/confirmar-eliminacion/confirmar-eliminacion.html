@@ -1,0 +1,28 @@
+<!-- Diálogo accesible de confirmación. -->
+<dialog #dialogo aria-labelledby="titulo-eliminacion" aria-describedby="advertencia-eliminacion" [attr.aria-busy]="eliminando()" (cancel)="manejarEscape($event)">
+  <h2 id="titulo-eliminacion">Eliminar movimiento</h2>
+
+  <!-- Datos del movimiento que se eliminará. -->
+  <dl>
+    <dt>Tipo</dt><dd>{{ movimiento().type === 1 ? 'Ingreso' : 'Egreso' }}</dd>
+    <dt>Fecha</dt><dd>{{ fecha(movimiento().fecha) }}</dd>
+    <dt>Categoría</dt><dd>{{ movimiento().categoryName }}</dd>
+    <dt>Descripción</dt><dd>{{ movimiento().descripcion || 'Sin descripción' }}</dd>
+    <dt>Importe</dt><dd>{{ decimal(movimiento().importeArs) }} ARS</dd>
+  </dl>
+
+  <!-- Advertencia y estados de la operación. -->
+  <p id="advertencia-eliminacion">La eliminación es definitiva y no se puede revertir. La categoría se conserva y el movimiento se excluirá de los cálculos.</p>
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  @if (eliminando()) {
+    <p role="status">Eliminando movimiento…</p>
+  }
+
+  <!-- Acciones del diálogo. -->
+  <div class="acciones">
+    <button type="button" autofocus [disabled]="eliminando()" (click)="solicitarCancelacion()">Cancelar</button>
+    <button type="button" class="peligro" [disabled]="eliminando()" (click)="solicitarConfirmacion()">{{ eliminando() ? 'Eliminando…' : 'Eliminar definitivamente' }}</button>
+  </div>
+</dialog>

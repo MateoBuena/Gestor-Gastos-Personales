@@ -1,0 +1,278 @@
+<main class="pagina">
+  <section class="tarjeta">
+    <!-- Encabezado y navegación. -->
+    <header>
+      <h1>Mis movimientos</h1>
+      <nav aria-label="Navegación de movimientos">
+        <a routerLink="/movimientos/nuevo" queryParamsHandling="preserve">Nuevo movimiento</a>
+        <!-- Regreso al balance durante la revisión. -->
+        @if (revisionBalanceActiva()) {
+          <a routerLink="/balance">Volver al balance</a>
+        }
+        <a routerLink="/panel" queryParamsHandling="preserve">Volver al panel</a>
+      </nav>
+    </header>
+
+    <!-- Aviso del resultado de la eliminación. -->
+    @if (avisoEliminacion()) {
+      <p role="status">{{ avisoEliminacion() }}</p>
+    }
+
+    <!-- Filtros inclusivos y validación. -->
+    <form class="filtros" [formGroup]="formulario" (ngSubmit)="aplicarFiltros()" novalidate>
+      <div class="campo">
+        <label for="fechaDesde">Desde</label>
+        <input
+          id="fechaDesde"
+          type="date"
+          min="0001-01-01"
+          [attr.aria-invalid]="
+            formulario.controls.fechaDesde.touched && formulario.controls.fechaDesde.invalid
+          "
+          formControlName="fechaDesde"
+        />
+        @if (formulario.controls.fechaDesde.touched && formulario.controls.fechaDesde.invalid) {
+          <p class="error">Ingresá una fecha válida.</p>
+        }
+      </div>
+      <div class="campo">
+        <label for="fechaHasta">Hasta</label>
+        <input
+          id="fechaHasta"
+          type="date"
+          min="0001-01-01"
+          [attr.aria-invalid]="
+            formulario.controls.fechaHasta.touched && formulario.controls.fechaHasta.invalid
+          "
+          formControlName="fechaHasta"
+        />
+        @if (formulario.controls.fechaHasta.touched && formulario.controls.fechaHasta.invalid) {
+          <p class="error">Ingresá una fecha válida.</p>
+        }
+      </div>
+      @if (formulario.touched && formulario.hasError('intervalo')) {
+        <p class="error">La fecha desde debe ser anterior o igual a la fecha hasta.</p>
+      }
+      <div class="campo">
+        <label for="tipo">Tipo</label>
+        <select id="tipo" formControlName="type">
+          <option value="">Todos</option>
+          <option [ngValue]="1">Ingreso</option>
+          <option [ngValue]="2">Egreso</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="categoria">Categoría</label>
+        <select id="categoria" formControlName="categoryId">
+          <option value="">Todas</option>
+          @if (categoriaNoDisponible) {
+            <option [value]="formulario.controls.categoryId.value">Categoría no disponible</option>
+          }
+          @for (categoria of categoriasVisibles(); track categoria.id) {
+            <option [value]="categoria.id">
+              {{ categoria.name }}{{ categoria.isArchived ? ' (archivada)' : '' }}
+            </option>
+          }
+        </select>
+        @if (cargandoCategorias()) {
+          <p role="status">Cargando categorías…</p>
+        }
+        @if (errorCategorias()) {
+          <p class="error" role="alert">{{ errorCategorias() }}</p>
+          <button type="button" (click)="cargarCategorias()">Reintentar categorías</button>
+        }
+      </div>
+      <div class="campo">
+        <label for="tamanioPagina">Movimientos por página</label>
+        <select id="tamanioPagina" formControlName="tamanioPagina">
+          @if (!tamanios.includes(formulario.controls.tamanioPagina.value)) {
+            <option [ngValue]="formulario.controls.tamanioPagina.value">
+              {{ formulario.controls.tamanioPagina.value }}
+            </option>
+          }
+          @for (tamanio of tamanios; track tamanio) {
+            <option [ngValue]="tamanio">{{ tamanio }}</option>
+          }
+        </select>
+      </div>
+      <div class="acciones">
+        <button
+          class="principal"
+          type="submit"
+          [disabled]="formulario.invalid || (cargando() && !cambiosSinAplicar())"
+        >
+          Aplicar filtros
+        </button>
+        <button type="button" (click)="limpiarFiltros()">Limpiar filtros</button>
+      </div>
+    </form>
+    @if (cambiosSinAplicar()) {
+      <p class="aviso" role="status">
+        Hay cambios sin aplicar. Los resultados corresponden a los filtros aplicados anteriormente.
+      </p>
+    }
+
+    <!-- Estado de la consulta. -->
+    <section [attr.aria-busy]="cargando()" aria-label="Resultados">
+      @if (cargando()) {
+        <p role="status">Cargando movimientos…</p>
+      }
+      @if (error()) {
+        <div class="error" role="alert">
+          <p>{{ error() }}</p>
+          @if (consultaActual()) {
+            <button type="button" (click)="reintentar()" [disabled]="cambiosSinAplicar()">
+              Reintentar
+            </button>
+          }
+          <button type="button" (click)="limpiarFiltros()">Limpiar filtros</button>
+        </div>
+      }
+      @if (resultado(); as datos) {
+        @if (consultaActual()?.categoryId && consultaActual()?.type) {
+          <!-- Total del conjunto filtrado completo, no solo de la página. -->
+          <p class="total-categoria">
+            <strong>Total de la categoría en el período:</strong>
+            ARS {{ decimal(consultaActual()?.type === 1 ? datos.ingresosArs : datos.egresosArs) }}
+          </p>
+        }
+        <!-- Totales de todos los movimientos filtrados. -->
+
+        <div class="totales">
+          <article>
+            <h2>Ingresos</h2>
+            <p>{{ decimal(datos.ingresosArs) }} ARS</p>
+          </article>
+          <article>
+            <h2>Egresos</h2>
+            <p>{{ decimal(datos.egresosArs) }} ARS</p>
+          </article>
+          <article>
+            <h2>Resultado</h2>
+            <p>{{ decimal(datos.resultadoArs) }} ARS</p>
+          </article>
+        </div>
+        <p>
+          Totales de todos los movimientos filtrados. El resultado es ingresos menos egresos y no
+          representa el capital global.
+        </p>
+        <p>{{ datos.totalRegistros }} movimientos encontrados.</p>
+        <button type="button" (click)="reintentar()" [disabled]="cargando() || cambiosSinAplicar()">
+          Actualizar
+        </button>
+        @if (datos.registros.length === 0) {
+          @if (datos.totalRegistros === 0) {
+            <p role="status">No hay movimientos que coincidan con los filtros.</p>
+          } @else {
+            <p role="status">No hay movimientos en esta página.</p>
+          }
+        } @else {
+          <!-- Tabla desplazable y detalle de conversión guardado. -->
+          <div
+            class="tabla-scroll"
+            role="region"
+            tabindex="0"
+            aria-label="Tabla de movimientos desplazable"
+          >
+            <table>
+              <caption>
+                Movimientos según los filtros aplicados
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Categoría</th>
+                  <th scope="col">Descripción</th>
+                  <th scope="col">Importe ARS</th>
+                  <th scope="col">Detalle</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (movimiento of datos.registros; track movimiento.id) {
+                  <tr
+                    [class.ingreso]="movimiento.type === 1"
+                    [class.egreso]="movimiento.type === 2"
+                  >
+                    <td>{{ fecha(movimiento.fecha) }}</td>
+                    <td>{{ movimiento.type === 1 ? 'Ingreso' : 'Egreso' }}</td>
+                    <td>
+                      {{ movimiento.categoryName }}
+                      @if (archivadas().has(movimiento.categoryId)) {
+                        <span>Archivada</span>
+                      }
+                    </td>
+                    <td>{{ movimiento.descripcion || '—' }}</td>
+                    <td class="importe">{{ decimal(movimiento.importeArs) }}</td>
+                    <td>
+                      <!-- Conserva filtros y página; el backend autoriza el ID. -->
+                      <a [routerLink]="['/movimientos', movimiento.id, 'editar']" queryParamsHandling="preserve">Editar</a>
+                      <button
+                        type="button"
+                        [attr.aria-label]="etiquetaEliminar(movimiento)"
+                        [disabled]="eliminando() || cargando() || cambiosSinAplicar()"
+                        (click)="solicitarEliminacion(movimiento)"
+                        class="botonEliminar"
+                      >Eliminar</button>
+                      <details>
+                        <summary>Ver detalle</summary>
+                        <p>
+                          Importe original: {{ decimal(movimiento.importeOriginal) }}
+                          {{ nombreMoneda(movimiento.moneda) }}
+                        </p>
+                        <p>Importe guardado: {{ decimal(movimiento.importeArs) }} ARS</p>
+                        @if (movimiento.cotizacionAplicada !== null) {
+                          <p>Cotización aplicada: {{ decimal(movimiento.cotizacionAplicada) }}</p>
+                        }
+                        @if (movimiento.fechaActualizacionFuenteUtc) {
+                          <p>
+                            Actualización de la fuente:
+                            {{ instante(movimiento.fechaActualizacionFuenteUtc) }}
+                          </p>
+                        }
+                        @if (movimiento.convertidoEnUtc) {
+                          <p>Conversión: {{ instante(movimiento.convertidoEnUtc) }}</p>
+                        }
+                        <p>Los horarios se muestran en la zona de Buenos Aires.</p>
+                      </details>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        <!-- Paginación de los resultados filtrados. -->
+        @if (datos.totalRegistros > 0) {
+          <nav class="paginacion" aria-label="Paginación de movimientos">
+            <button
+              type="button"
+              (click)="cambiarPagina(datos.pagina - 1)"
+              [disabled]="cargando() || cambiosSinAplicar() || datos.pagina <= 1"
+            >
+              Anterior
+            </button>
+            <span aria-live="polite">Página {{ datos.pagina }} de {{ datos.totalPaginas }}</span>
+            <button
+              type="button"
+              (click)="cambiarPagina(datos.pagina + 1)"
+              [disabled]="cargando() || cambiosSinAplicar() || datos.pagina >= datos.totalPaginas"
+            >
+              Siguiente
+            </button>
+          </nav>
+        }
+      }
+    </section>
+  </section>
+  <!-- Confirmación de eliminación. -->
+  @if (movimientoAEliminar(); as seleccionado) {
+    <app-confirmar-eliminacion
+      [movimiento]="seleccionado"
+      [eliminando]="eliminando()"
+      [error]="errorEliminacion()"
+      (confirmar)="confirmarEliminacion()"
+      (cancelar)="cancelarEliminacion()"
+    />
+  }
+</main>

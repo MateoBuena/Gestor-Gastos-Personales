@@ -1,0 +1,71 @@
+<!-- Informe de totales por categoría -->
+<section class="informe-categorias" aria-labelledby="titulo-categorias-informe" [attr.aria-busy]="cargando()">
+  <h2 id="titulo-categorias-informe">Totales por categoría</h2>
+
+  <!-- Selector del tipo de movimiento -->
+  <div class="selector">
+    <label for="tipo-informe-categorias">Mostrar</label>
+    <select id="tipo-informe-categorias" [value]="tipo()" (change)="cambiarTipo($event)">
+      <option value="2">Egresos</option>
+      <option value="1">Ingresos</option>
+      <option value="total">Total</option>
+    </select>
+  </div>
+
+  <!-- Estados del informe -->
+  @if (tipo() === 'total') {
+    <!-- Total conserva el período compartido y permite explorar ambos flujos. -->
+    <app-total-flujos />
+  } @else if (cargando()) {
+    <p role="status">Cargando informe...</p>
+  } @else if (error()) {
+    <div class="error" role="alert">
+      <p>{{ error() }}</p>
+      <button type="button" (click)="reintentar()">Reintentar</button>
+    </div>
+  } @else if (informe(); as datos) {
+    <!-- Aviso accesible de navegación -->
+    @if (errorNavegacion()) {
+      <p class="error" role="alert">{{ errorNavegacion() }}</p>
+    }
+    <p>Desde {{ fecha(datos.fechaDesde) }} hasta {{ fecha(datos.fechaHasta) }}</p>
+    <p class="total">Total de {{ datos.type === 1 ? 'Ingresos' : 'Egresos' }}: ARS {{ decimal(datos.totalArs) }}</p>
+
+    @if (!tieneDatos()) {
+      <p role="status">No hay {{ nombreTipo() }} para representar.</p>
+    } @else {
+      <!-- Gráfico y alternativa accesible -->
+      <div class="contenedor-grafico">
+        <canvas #grafico role="img" aria-label="Distribución del importe por categoría" aria-describedby="ayuda-categorias">Consultá la tabla de categorías a continuación.</canvas>
+      </div>
+      <p class="aclaracion" id="ayuda-categorias">Seleccioná un segmento, una etiqueta o el nombre de una categoría en la tabla para navegar a sus movimientos.</p>
+      @if (errorGrafico()) {
+        <div class="error" role="alert">
+          <p>{{ errorGrafico() }}</p>
+          <button type="button" (click)="reintentar()">Reintentar</button>
+        </div>
+      }
+
+      <!-- Tabla de categorías -->
+      <div class="tabla-desplazable">
+        <table>
+          <caption>{{ datos.type === 1 ? 'Ingresos' : 'Egresos' }} por categoría (ARS)</caption>
+          <thead><tr><th scope="col">Categoría</th><th scope="col">Importe total</th><th scope="col">Porcentaje</th></tr></thead>
+          <tbody>
+            @for (categoria of datos.categorias; track categoria.categoryId) {
+              <tr>
+                <th scope="row"><button class="enlace-categoria" type="button" (click)="abrirCategoria(categoria.categoryId, datos)" [attr.aria-label]="etiquetaCategoria(categoria)">{{ categoria.categoryName }}</button> @if (categoria.isArchived) { <span class="archivada">Archivada</span> }</th>
+                <td>ARS {{ decimal(categoria.totalArs) }}</td>
+                <td>{{ decimal(categoria.porcentaje) }}%</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="aclaracion">Porcentajes redondeados a 2 decimales.</p>
+    }
+  } @else {
+    <p>Seleccioná un período válido para ver el resumen.</p>
+  }
+</section>
+

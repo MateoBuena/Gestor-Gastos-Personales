@@ -1,0 +1,243 @@
+<main class="pagina">
+  <section class="tarjeta" aria-labelledby="titulo">
+    <!-- Encabezado y regreso al panel. -->
+    <header>
+      <h1 id="titulo">{{ esEdicion() ? 'Editar movimiento' : 'Registrar movimiento' }}</h1>
+      <!-- Al volver desde la creación se restauran los filtros aplicados y se vuelve a consultar la lista. -->
+      <nav aria-label="Navegación del registro">
+        <a routerLink="/movimientos" queryParamsHandling="preserve">Mis movimientos</a>
+        <!-- HU16: regreso al balance durante la revisión. -->
+        @if (revisionBalanceActiva()) {
+          <a routerLink="/balance">Volver al balance</a>
+        }
+        <a routerLink="/panel" queryParamsHandling="preserve">Volver</a>
+      </nav>
+    </header>
+
+    <!-- Estado de carga y recuperación del movimiento. -->
+    @if (cargandoMovimiento()) {
+      <p role="status">Cargando movimiento…</p>
+    }
+    @if (errorCarga()) {
+      <p class="error" role="alert">{{ errorCarga() }}</p>
+      <button type="button" class="secundario" (click)="reintentarCarga()" [disabled]="enviando()">
+        Reintentar carga
+      </button>
+    }
+    @if (conflicto()) {
+      <p role="alert">El movimiento o su categoría cambió durante el guardado.</p>
+      <button type="button" class="secundario" (click)="reintentarCarga()" [disabled]="enviando()">
+        Recargar versión actual y descartar los cambios del formulario
+      </button>
+    }
+    <!-- Datos principales del movimiento. -->
+    <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate [attr.aria-busy]="enviando()">
+      <div class="grilla">
+        <div class="campo">
+          <!-- HU04: el tipo determina las categorías disponibles. -->
+          <label for="tipo">Tipo</label
+          ><select id="tipo" formControlName="type">
+            <option [ngValue]="1">Ingreso</option>
+            <option [ngValue]="2">Egreso</option>
+          </select>
+        </div>
+        <div class="campo">
+          <!-- HU09: la moneda determina la conversión. -->
+          <label for="moneda">Moneda</label
+          ><select id="moneda" formControlName="moneda">
+            @for (moneda of monedas; track moneda.valor) {
+              <option [ngValue]="moneda.valor">{{ moneda.nombre }}</option>
+            }
+          </select>
+        </div>
+        <div class="campo">
+          <label for="importe">Importe original</label
+          ><input
+            id="importe"
+            type="text"
+            inputmode="decimal"
+            formControlName="importeOriginal"
+            [attr.aria-describedby]="
+              formulario.controls.importeOriginal.touched &&
+              formulario.controls.importeOriginal.invalid
+                ? 'ayuda-importe error-importe'
+                : 'ayuda-importe'
+            "
+            [attr.aria-invalid]="
+              formulario.controls.importeOriginal.touched &&
+              formulario.controls.importeOriginal.invalid
+            "
+          /><small id="ayuda-importe">Sin separador de miles. Ejemplo: 1250,50</small>
+          @if (
+            formulario.controls.importeOriginal.touched &&
+            formulario.controls.importeOriginal.invalid
+          ) {
+            <p id="error-importe" class="error">Ingresá un importe válido mayor que cero.</p>
+          }
+        </div>
+        <div class="campo">
+          <!-- HU04: selección de categorías activas. -->
+          <label for="categoria">Categoría</label
+          ><select
+            id="categoria"
+            formControlName="categoryId"
+            [attr.aria-invalid]="
+              formulario.controls.categoryId.touched && formulario.controls.categoryId.invalid
+            "
+          >
+            <option value="">Seleccioná una categoría</option>
+            @for (categoria of categoriasActivas(); track categoria.id) {
+              <option [value]="categoria.id">
+                {{ categoria.name }}{{ categoria.isArchived ? ' (archivada actual)' : '' }}
+              </option>
+            }
+          </select>
+          @if (cargandoCategorias()) {
+            <p role="status">Cargando categorías…</p>
+          }
+          @if (errorCategorias()) {
+            <p class="error" role="alert">{{ errorCategorias() }}</p>
+          }
+          @if (!cargandoCategorias() && !errorCategorias() && categoriasActivas().length === 0) {
+            <p>No hay categorías disponibles para este tipo.</p>
+          }
+          @if (formulario.controls.categoryId.touched && formulario.controls.categoryId.invalid) {
+            <p class="error">Seleccioná una categoría.</p>
+          }
+          <button
+            class="secundario"
+            type="button"
+            (click)="cargarCategorias()"
+            [disabled]="cargandoCategorias() || enviando()"
+          >
+            Actualizar categorías
+          </button>
+        </div>
+        <div class="campo">
+          <!-- HU04: fecha del movimiento. -->
+          <label for="fecha">Fecha</label
+          ><input
+            id="fecha"
+            type="date"
+            formControlName="fecha"
+            min="0001-01-01"
+            [max]="fechaMaxima"
+            [attr.aria-invalid]="
+              formulario.controls.fecha.touched && formulario.controls.fecha.invalid
+            "
+          />
+          @if (formulario.controls.fecha.touched && formulario.controls.fecha.invalid) {
+            <p class="error">Ingresá una fecha válida que no sea futura.</p>
+          }
+        </div>
+        <div class="campo ancho-completo">
+          <!-- HU04: descripción opcional. -->
+          <label for="descripcion">Descripción (opcional)</label
+          ><textarea id="descripcion" formControlName="descripcion" maxlength="500"></textarea
+          ><small>{{ formulario.controls.descripcion.value?.length || 0 }}/500 caracteres</small>
+        </div>
+      </div>
+
+      <!-- HU09: la estimación es provisional; una edición sin cambios monetarios conserva la conversión guardada. -->
+      <section class="conversion" aria-labelledby="titulo-conversion">
+        <h2 id="titulo-conversion">Conversión a pesos</h2>
+        @if (!importeActual) {
+          <p>Ingresá un importe válido para ver la conversión.</p>
+        } @else if (esEdicion() && !requiereNuevaConversion && original()) {
+          <!-- Se conservan los valores originales mientras no cambien el importe ni la moneda. -->
+          @if (original(); as movimientoOriginal) {
+            <p>Importe en pesos: ARS {{ decimal(movimientoOriginal.importeArs) }}</p>
+            @if (movimientoOriginal.cotizacionAplicada !== null) {
+              <p>Cotización aplicada: {{ decimal(movimientoOriginal.cotizacionAplicada) }}</p>
+            }
+            @if (movimientoOriginal.fechaActualizacionFuenteUtc) {
+              <p>
+                Actualización de la fuente (hora de Buenos Aires):
+                {{ instante(movimientoOriginal.fechaActualizacionFuenteUtc) }}
+              </p>
+            }
+            @if (movimientoOriginal.convertidoEnUtc) {
+              <p>
+                Conversión (hora de Buenos Aires):
+                {{ instante(movimientoOriginal.convertidoEnUtc) }}
+              </p>
+            }
+            <p>La conversión se conserva mientras no cambies el importe ni la moneda.</p>
+          }
+        } @else if (formulario.controls.moneda.value === 1) {
+          <p>Importe en pesos: ARS {{ decimal(importeActual) }}</p>
+        } @else {
+          <!-- HU09: carga de la cotización. -->
+          @if (cargandoCotizacion()) {
+            <p role="status">Consultando cotización…</p>
+          }
+          <!-- HU09: error y reintento. -->
+          @if (errorCotizacion()) {
+            <p class="error" role="alert">{{ errorCotizacion() }}</p>
+            <button
+              class="secundario"
+              type="button"
+              (click)="reintentarCotizacion()"
+              [disabled]="cargandoCotizacion() || enviando() || !importeActual"
+            >
+              Reintentar cotización
+            </button>
+            <p>También podés elegir ARS.</p>
+          }
+          <!-- HU09: conversión provisional. -->
+          @if (estimacion(); as estimado) {
+            <p>Estimación: ARS {{ decimal(estimado.importeArs) }}</p>
+            @if (estimado.cotizacionAplicada !== null) {
+              <p>Cotización de venta: {{ decimal(estimado.cotizacionAplicada) }}</p>
+            }
+            @if (estimado.fechaActualizacionFuenteUtc) {
+              <p>
+                Actualización de la fuente (hora de Buenos Aires):
+                {{ instante(estimado.fechaActualizacionFuenteUtc) }}
+              </p>
+            }
+            <p>
+              Esta conversión es provisional. Al guardar una conversión nueva, el servidor vuelve a consultar la cotización.
+            </p>
+          }
+        }
+      </section>
+      <!-- HU09: confirmación con los valores definitivos devueltos por el servidor. -->
+      @if (guardado(); as movimiento) {
+        <section class="confirmacion" role="status">
+          <h2>{{ esEdicion() ? 'Movimiento actualizado' : 'Movimiento registrado' }}</h2>
+          <p>
+            {{ movimiento.type === 1 ? 'Ingreso' : 'Egreso' }} · {{ movimiento.categoryName }} ·
+            {{ fechaMovimiento(movimiento.fecha) }}
+          </p>
+          <p>
+            Importe original: {{ decimal(movimiento.importeOriginal) }}
+            {{
+              movimiento.moneda === 1 ? 'ARS' : movimiento.moneda === 2 ? 'USD oficial' : 'USD blue'
+            }}
+          </p>
+          <p>Importe definitivo en pesos: ARS {{ decimal(movimiento.importeArs) }}</p>
+          @if (movimiento.cotizacionAplicada !== null) {
+            <p>Cotización aplicada: {{ decimal(movimiento.cotizacionAplicada) }}</p>
+          }
+          @if (movimiento.fechaActualizacionFuenteUtc) {
+            <p>
+              Actualización de la fuente (hora de Buenos Aires):
+              {{ instante(movimiento.fechaActualizacionFuenteUtc) }}
+            </p>
+          }
+          @if (movimiento.convertidoEnUtc) {
+            <p>Conversión (hora de Buenos Aires): {{ instante(movimiento.convertidoEnUtc) }}</p>
+          }
+        </section>
+      }
+      @if (errorGeneral()) {
+        <p class="error" role="alert">{{ errorGeneral() }}</p>
+      }
+      <!-- El envío permanece deshabilitado hasta que los datos sean válidos. -->
+      <button class="guardar" type="submit" [disabled]="!puedeGuardar">
+        {{ enviando() ? 'Guardando…' : esEdicion() ? 'Guardar cambios' : 'Guardar movimiento' }}
+      </button>
+    </form>
+  </section>
+</main>

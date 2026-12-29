@@ -1,0 +1,43 @@
+<!-- Evolución diaria del período seleccionado -->
+<section class="evolucion" aria-labelledby="titulo-evolucion" [attr.aria-busy]="cargando()">
+  <h2 id="titulo-evolucion">Evolución de ingresos y egresos</h2>
+  <p>Importes diarios en ARS para el período seleccionado.</p>
+
+  @if (cargando()) {
+    <p role="status">Cargando evolución...</p>
+  } @else if (error()) {
+    <div role="alert"><p class="error">{{ error() }}</p><button type="button" (click)="reintentar()">Reintentar evolución</button></div>
+  } @else if (evolucion(); as datos) {
+    <p>Desde {{ fecha(datos.fechaDesde) }} hasta {{ fecha(datos.fechaHasta) }}</p>
+    @if (datos.totalMovimientos === 0) {
+      <p role="status">No registraste movimientos en este período.</p>
+    }
+    <!-- Gráfico y explicación accesible -->
+    <div class="contenedor-grafico">
+      <canvas #grafico role="img" aria-label="Ingresos diarios con línea continua y egresos diarios con línea discontinua" aria-describedby="ayuda-evolucion">Consultá la tabla para conocer los importes diarios.</canvas>
+    </div>
+    <p id="ayuda-evolucion" class="aclaracion">La línea continua representa los ingresos y la línea discontinua los egresos. Los puntos muestran los importes diarios; pasá el cursor sobre ellos para ver el detalle.</p>
+    @if (errorGrafico()) {
+      <div role="alert"><p class="error">{{ errorGrafico() }}</p><button type="button" (click)="reintentar()">Reintentar evolución</button></div>
+    }
+    <!-- Tabla alternativa al gráfico -->
+    <button type="button" (click)="alternarTabla()" [attr.aria-expanded]="mostrarTabla()" aria-controls="tabla-evolucion">{{ mostrarTabla() ? 'Ocultar tabla' : 'Mostrar tabla' }}</button>
+    <div id="tabla-evolucion">
+      @if (mostrarTabla()) {
+        <div class="tabla-desplazable">
+          <table>
+            <caption>Ingresos y egresos diarios en ARS</caption>
+            <thead><tr><th scope="col">Fecha</th><th scope="col">Ingresos</th><th scope="col">Egresos</th></tr></thead>
+            <tbody>
+              @for (punto of datos.puntos; track punto.fecha) {
+                <tr><th scope="row">{{ fecha(punto.fecha) }}</th><td>ARS {{ decimal(punto.ingresosArs) }}</td><td>ARS {{ decimal(punto.egresosArs) }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  } @else {
+    <p>Seleccioná un período válido en el resumen.</p>
+  }
+</section>

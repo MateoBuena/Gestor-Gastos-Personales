@@ -1,0 +1,56 @@
+/* Base y distribución de la pantalla. */
+    :host { min-width: 0; color: #172033; font-family: system-ui, sans-serif; }
+    main.panel {
+      box-sizing: border-box;
+      min-height: 100dvh;
+      padding: 1.5rem;
+      background: #f3f6fa;
+    }
+    .tarjeta {
+      box-sizing: border-box;
+      min-width: 0;
+      width: 100%;
+      max-width: 60rem;
+      margin: 0 auto;
+      padding: 2rem;
+      border-radius: 1rem;
+      background: #fff;
+      box-shadow: 0 0.5rem 2rem rgb(23 32 51 / 8%);
+    }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+    h1 { margin: 0; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+    nav a { display: inline-block; padding: 0.5rem 0; color: #2458a6; font-weight: 700; margin: 0; }
+    nav a:focus-visible { outline: 3px solid #174b99; outline-offset: 3px; }
+    .usuario { overflow-wrap: anywhere; color: #526077; }
+
+    /* Controles y mensajes accesibles. */
+    button {
+      min-height: 2.75rem;
+      padding: 0.7rem 1rem;
+      border: 0;
+      border-radius: 0.5rem;
+      background: #2458a6;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:focus-visible { outline: 3px solid #174b99; outline-offset: 3px; }
+    .error { color: #a61b13; }
+
+    /* Espaciado adaptable a pantallas pequeñas. */
+    @media (max-width: 480px) {
+      main.panel { padding: 1rem; }
+      .tarjeta { padding: 1.5rem; }
+    }
+
+    /* Distribución y navegación en pantallas estrechas. */
+    @media (max-width: 640px) {
+      main.panel { padding: 0.75rem; }
+      .tarjeta { padding: 1rem; }
+      header { align-items: stretch; }
+      header h1 { flex-basis: 100%; }
+      nav { flex-direction: column; align-items: stretch; }
+      nav a { padding: 0.65rem; }
+    }

@@ -1,0 +1,31 @@
+/* Mantiene el diálogo legible en pantallas de cualquier tamaño. */
+dialog {
+  box-sizing: border-box;
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1.5rem;
+  border: 1px solid #aab5c5;
+  border-radius: 0.75rem;
+  background: white;
+  color: #182230;
+  overflow-wrap: anywhere;
+}
+
+/* Atenúa el contenido detrás del diálogo. */
+dialog::backdrop { background: rgb(0 0 0 / 45%); }
+
+/* Ordena el título y los datos del movimiento. */
+h2 { margin-top: 0; }
+dt { font-weight: bold; }
+dd { margin: 0 0 0.75rem; }
+
+/* Permite que las acciones se adapten al espacio disponible. */
+.acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: flex-end; }
+button { min-height: 2.75rem; padding: 0.5rem 1rem; border-radius: 0.5rem; font: inherit; cursor: pointer; }
+.peligro { background: #a61b13; color: white; }
+.error { color: #a61b13; }
+button:disabled { opacity: 0.6; cursor: wait; }
+
+/* Señala claramente el foco al navegar con teclado. */
+button:focus-visible { outline: 3px solid blue; outline-offset: 3px; }

@@ -1,0 +1,19 @@
+/* El canvas usa un alto estable; las tablas se desplazan sin ensanchar la página. */
+:host { display: block; min-width: 0; }
+.contenedor-grafico { position: relative; width: 100%; height: 24rem; min-width: 0; }
+.tabla-desplazable { min-width: 0; max-width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td, caption { padding: .75rem; text-align: left; border-bottom: 1px solid #d1d5db; }
+td { overflow-wrap: anywhere; }
+button { min-height: 2.75rem; padding: .65rem; font: inherit; }
+header, nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.aclaracion { color: #4b5563; }
+.error { color: #b91c1c; }
+:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+@media (max-width: 480px) { .contenedor-grafico { height: 18rem; } }
+@media (max-width: 640px) {
+  .contenedor-grafico { height: 18rem; }
+  header, nav { flex-direction: column; align-items: stretch; }
+  nav button { width: 100%; }
+  th, td { padding: .6rem; }
+}
